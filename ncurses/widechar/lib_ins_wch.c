@@ -100,12 +100,36 @@ wins_wch(WINDOW *win, const cchar_t *wch)
     returnCode(code);
 }
 
+/*
+ * Insert the wide characters wins_nwstr() collected as one cell.  setcchar()
+ * refuses some of them (more than one character whose first has no width of
+ * its own, as every non-ASCII character has in the C locale), and then
+ * writes nothing: insert each character as a cell of its own, as
+ * wins_nwstr() did before it collected them, never the cchar_t setcchar()
+ * left unwritten.
+ */
 static int
 flush_wchars(WINDOW *win, wchar_t *wchars)
 {
     cchar_t tmp_cchar;
-    (void) setcchar(&tmp_cchar, wchars, WA_NORMAL, (short) 0, (void *) 0);
-    return _nc_insert_wch(win, &tmp_cchar);
+    int code = OK;
+
+    memset(&tmp_cchar, 0, sizeof(tmp_cchar));
+    if (setcchar(&tmp_cchar, wchars, WA_NORMAL, (short) 0, (void *) 0) == OK) {
+	code = _nc_insert_wch(win, &tmp_cchar);
+    } else {
+	wchar_t one[2];
+
+	one[1] = L'\0';
+	while (code == OK && *wchars != L'\0') {
+	    one[0] = *wchars++;
+	    memset(&tmp_cchar, 0, sizeof(tmp_cchar));
+	    code = setcchar(&tmp_cchar, one, WA_NORMAL, (short) 0, (void *) 0);
+	    if (code == OK)
+		code = _nc_insert_wch(win, &tmp_cchar);
+	}
+    }
+    return code;
 }
 
 NCURSES_EXPORT(int)
