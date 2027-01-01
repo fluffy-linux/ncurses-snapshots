@@ -9713,12 +9713,14 @@ ifelse($4,,[withval=${$3}],[withval=${$3:-ifelse($5,,$4,$5)}]))dnl
 
 IFS="${IFS:- 	}"; ac_save_ifs="$IFS"; IFS="${PATH_SEPARATOR}"
 cf_dst_path=
+set -f
 for cf_src_path in $withval
 do
   CF_PATH_SYNTAX(cf_src_path)
   test -n "$cf_dst_path" && cf_dst_path="${cf_dst_path}$PATH_SEPARATOR"
   cf_dst_path="${cf_dst_path}${cf_src_path}"
 done
+set +f
 IFS="$ac_save_ifs"
 
 ifelse($6,define,[

@@ -9867,6 +9867,7 @@ else
 fi;
 IFS="${IFS:- 	}"; ac_save_ifs="$IFS"; IFS="${PATH_SEPARATOR}"
 cf_dst_path=
+set -f
 for cf_src_path in $withval
 do
 
@@ -9902,6 +9903,7 @@ esac
   test -n "$cf_dst_path" && cf_dst_path="${cf_dst_path}$PATH_SEPARATOR"
   cf_dst_path="${cf_dst_path}${cf_src_path}"
 done
+set +f
 IFS="$ac_save_ifs"
 
 # This may use the prefix/exec_prefix symbols which will only yield "NONE"
@@ -10120,6 +10122,7 @@ else
 fi;
 IFS="${IFS:- 	}"; ac_save_ifs="$IFS"; IFS="${PATH_SEPARATOR}"
 cf_dst_path=
+set -f
 for cf_src_path in $withval
 do
 
@@ -10155,6 +10158,7 @@ esac
   test -n "$cf_dst_path" && cf_dst_path="${cf_dst_path}$PATH_SEPARATOR"
   cf_dst_path="${cf_dst_path}${cf_src_path}"
 done
+set +f
 IFS="$ac_save_ifs"
 
 # This may use the prefix/exec_prefix symbols which will only yield "NONE"
