@@ -35,8 +35,11 @@
 #include <tty_settings.h>
 
 #include <errno.h>
+#include <paths.h>
+#include <spawn.h>
 #include <stdio.h>
 #include <fcntl.h>
+#include <sys/wait.h>
 
 #if HAVE_SIZECHANGE
 # if !defined(sun) || !TERMIOS
@@ -543,6 +546,32 @@ reset_tabstops(int wide)
     return (FALSE);
 }
 
+/*
+ * Run the terminal's iprog, a command for the shell.  Not by system(), which
+ * would make tput, tset and reset need a shell: one of the terminals that
+ * terminfo.src describes has an iprog, linux-s.
+ */
+static void
+run_init_prog(char *command)
+{
+    extern char **environ;
+    char sh[] = "sh";
+    char opt[] = "-c";
+    char *argv[] = { sh, opt, command, NULL };
+    pid_t pid;
+    int code;
+
+    code = posix_spawn(&pid, _PATH_BSHELL, NULL, NULL, argv, environ);
+    if (code != 0) {
+	(void) fprintf(stderr, "%s: can't run the terminal's iprog by %s: %s\n",
+		       _nc_progname, _PATH_BSHELL, strerror(code));
+	return;
+    }
+    while (waitpid(pid, NULL, 0) == -1 && errno == EINTR) {
+	;
+    }
+}
+
 /* Output startup string. */
 bool
 send_init_strings(int fd GCC_UNUSED, TTY * old_settings)
@@ -560,7 +589,7 @@ send_init_strings(int fd GCC_UNUSED, TTY * old_settings)
 #endif
     if (use_reset || use_init) {
 	if (VALID_STRING(init_prog)) {
-	    IGNORE_RC(system(init_prog));
+	    run_init_prog(init_prog);
 	}
 
 	need_flush |= sent_string((use_reset && (reset_1string != NULL))
